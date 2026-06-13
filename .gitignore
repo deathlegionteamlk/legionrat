@@ -1,0 +1,11 @@
+# Build outputs
+android/app/build/
+android/build/
+desktop/build/
+desktop/out/
+*.apk
+*.class
+*.dex
+local.properties
+.idea/
+.gradle/

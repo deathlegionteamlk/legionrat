@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#1A1A2E"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:gravity="center_horizontal">
+
+        <!-- Title -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="LEGI0NRAT"
+            android:textSize="32sp"
+            android:textColor="#E94560"
+            android:fontFamily="monospace"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Remote Admin — Lab Device Only"
+            android:textSize="13sp"
+            android:textColor="#8B8B8B"
+            android:fontFamily="monospace"
+            android:layout_marginBottom="24dp" />
+
+        <!-- Status -->
+        <TextView
+            android:id="@+id/tv_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="STATUS: STOPPED"
+            android:textSize="18sp"
+            android:textColor="#E94560"
+            android:fontFamily="monospace"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <!-- Local IP -->
+        <TextView
+            android:id="@+id/tv_local_ip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="This phone IP: —"
+            android:textSize="14sp"
+            android:textColor="#CCCCCC"
+            android:fontFamily="monospace"
+            android:layout_marginBottom="24dp" />
+
+        <!-- Desktop Host -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Desktop IP Address"
+            android:textSize="12sp"
+            android:textColor="#8B8B8B"
+            android:fontFamily="monospace" />
+
+        <EditText
+            android:id="@+id/et_host"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:hint="192.168.1.100"
+            android:textColorHint="#555555"
+            android:textColor="#EEEEEE"
+            android:background="#16213E"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:fontFamily="monospace"
+            android:textSize="16sp"
+            android:inputType="textUri"
+            android:layout_marginBottom="16dp" />
+
+        <!-- Port -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Port"
+            android:textSize="12sp"
+            android:textColor="#8B8B8B"
+            android:fontFamily="monospace" />
+
+        <EditText
+            android:id="@+id/et_port"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:hint="7070"
+            android:textColorHint="#555555"
+            android:textColor="#EEEEEE"
+            android:background="#16213E"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:fontFamily="monospace"
+            android:textSize="16sp"
+            android:inputType="number"
+            android:layout_marginBottom="24dp" />
+
+        <!-- Start Button -->
+        <Button
+            android:id="@+id/btn_start"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="START SERVICE"
+            android:textSize="16sp"
+            android:fontFamily="monospace"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#0F3460"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Stop Button -->
+        <Button
+            android:id="@+id/btn_stop"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="STOP SERVICE"
+            android:textSize="16sp"
+            android:fontFamily="monospace"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#E94560"
+            android:enabled="false" />
+
+        <!-- Disclaimer -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:text="This app runs a visible foreground service with a persistent notification. It does NOT auto-start, hide itself, or use secret triggers. You must press START manually each time."
+            android:textSize="11sp"
+            android:textColor="#666666"
+            android:fontFamily="monospace"
+            android:lineSpacingExtra="4dp" />
+
+    </LinearLayout>
+</ScrollView>
