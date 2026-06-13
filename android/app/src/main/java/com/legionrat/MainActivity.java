@@ -12,10 +12,8 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
+import android.app.Activity;
+import android.app.AlertDialog;
 
 import java.net.Inet4Address;
 import java.net.InetAddress;
@@ -36,7 +34,7 @@ import java.util.List;
  *  - The current service status (running / stopped)
  *  - A big red STOP button that kills the service immediately
  */
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends Activity {
 
     /* All runtime permissions this app may need */
     private static final String[] PERMISSIONS = {
@@ -98,7 +96,7 @@ public class MainActivity extends AppCompatActivity {
         // 1. Grant all runtime permissions first
         List<String> needed = ungrantedPermissions();
         if (!needed.isEmpty()) {
-            ActivityCompat.requestPermissions(this,
+            requestPermissions(
                     needed.toArray(new String[0]), PERM_REQUEST);
             return;
         }
@@ -154,7 +152,7 @@ public class MainActivity extends AppCompatActivity {
     private void refreshStatus() {
         boolean running = AdminService.isRunning();
         tvStatus.setText(running ? "STATUS: RUNNING" : "STATUS: STOPPED");
-        tvStatus.setTextColor(ContextCompat.getColor(this,
+        tvStatus.setTextColor(getColor(
                 running ? android.R.color.holo_green_dark : android.R.color.holo_red_dark));
         btnStart.setEnabled(!running);
         btnStop.setEnabled(running);
@@ -167,7 +165,7 @@ public class MainActivity extends AppCompatActivity {
     private List<String> ungrantedPermissions() {
         List<String> needed = new ArrayList<>();
         for (String p : PERMISSIONS) {
-            if (ContextCompat.checkSelfPermission(this, p)
+            if (checkSelfPermission(p)
                     != PackageManager.PERMISSION_GRANTED) {
                 needed.add(p);
             }

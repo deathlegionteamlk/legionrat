@@ -10,9 +10,6 @@ import android.os.Build;
 import android.os.IBinder;
 import android.util.Log;
 
-import androidx.annotation.Nullable;
-import androidx.core.app.NotificationCompat;
-
 /**
  * Foreground service that keeps the TCP connection alive to the desktop
  * control panel.
@@ -59,7 +56,7 @@ public class AdminService extends Service {
 
         // Android 14+ requires the foreground service type in startForeground()
         Notification notification = buildNotification("Connected to " + host + ":" + port);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_CAKE) {
+        if (Build.VERSION.SDK_INT >= 34) {  // UPSIDE_CAKE
             startForeground(NOTIF_ID, notification,
                     ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
                     | ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
@@ -92,7 +89,6 @@ public class AdminService extends Service {
         super.onDestroy();
     }
 
-    @Nullable
     @Override
     public IBinder onBind(Intent intent) {
         return null;   // Not bindable
@@ -113,13 +109,13 @@ public class AdminService extends Service {
     }
 
     Notification buildNotification(String text) {
-        return new NotificationCompat.Builder(this, CHANNEL_ID)
+        return new Notification.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle("LegionRat Active")
                 .setContentText(text)
                 .setOngoing(true)
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setCategory(NotificationCompat.CATEGORY_SERVICE)
+                .setPriority(Notification.PRIORITY_HIGH)
+                .setCategory(Notification.CATEGORY_SERVICE)
                 .build();
     }
 

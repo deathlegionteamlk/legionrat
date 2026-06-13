@@ -1,11 +1,15 @@
 # Build outputs
 android/app/build/
 android/build/
+android/app/build_manual/
 desktop/build/
 desktop/out/
+release/
 *.apk
 *.class
 *.dex
 local.properties
 .idea/
 .gradle/
+release/
+app/build_manual/

@@ -31,9 +31,6 @@ import android.util.Base64;
 import android.util.Log;
 import android.widget.Toast;
 
-import androidx.annotation.NonNull;
-import androidx.core.app.ActivityCompat;
-
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -232,7 +229,7 @@ public class CommandHandler {
         switch (type) {
             case CallLog.Calls.INCOMING_TYPE: return "INCOMING";
             case CallLog.Calls.OUTGOING_TYPE: return "OUTGOING";
-            case CallLog.Calls.MISSING_TYPE:  return "MISSED";
+            case 3:  return "MISSED";  // CallLog.Calls.MISSED_TYPE
             case CallLog.Calls.REJECTED_TYPE: return "REJECTED";
             default: return "UNKNOWN(" + type + ")";
         }
@@ -356,47 +353,56 @@ public class CommandHandler {
             ImageReader reader = ImageReader.newInstance(640, 480, ImageFormat.JPEG, 1);
             final byte[][] jpegHolder = new byte[1][];
             final boolean[] captured = {false};
+            final String finalCamId = camId;
 
-            reader.setOnImageAvailableListener(r -> {
-                if (captured[0]) return;
-                Image img = null;
-                try {
-                    img = r.acquireLatestImage();
-                    if (img != null) {
-                        ByteBuffer buf = img.getPlanes()[0].getBuffer();
-                        jpegHolder[0] = new byte[buf.remaining()];
-                        buf.get(jpegHolder[0]);
-                        captured[0] = true;
+            // Named listener class to avoid d8 bug with anonymous inner classes
+            ImageReader.OnImageAvailableListener imgListener = new ImageReader.OnImageAvailableListener() {
+                @Override
+                public void onImageAvailable(ImageReader r) {
+                    if (captured[0]) return;
+                    Image img = null;
+                    try {
+                        img = r.acquireLatestImage();
+                        if (img != null) {
+                            ByteBuffer buf = img.getPlanes()[0].getBuffer();
+                            jpegHolder[0] = new byte[buf.remaining()];
+                            buf.get(jpegHolder[0]);
+                            captured[0] = true;
+                        }
+                    } finally {
+                        if (img != null) img.close();
                     }
-                } finally {
-                    if (img != null) img.close();
                 }
-            }, handler);
+            };
+            reader.setOnImageAvailableListener(imgListener, handler);
 
-            camMgr.openCamera(camId, new CameraDevice.StateCallback() {
-                @Override public void onOpened(@NonNull CameraDevice camera) {
+            // Named callback classes
+            CameraDevice.StateCallback camCallback = new CameraDevice.StateCallback() {
+                @Override public void onOpened(CameraDevice camera) {
                     try {
                         CaptureRequest.Builder req = camera.createCaptureRequest(CameraDevice.TEMPLATE_STILL_CAPTURE);
                         req.addTarget(reader.getSurface());
+                        CameraCaptureSession.StateCallback sessionCb = new CameraCaptureSession.StateCallback() {
+                            @Override public void onConfigured(CameraCaptureSession session) {
+                                try {
+                                    session.capture(req.build(), null, handler);
+                                } catch (Exception e) {
+                                    Log.e(TAG, "Capture failed", e);
+                                }
+                            }
+                            @Override public void onConfigureFailed(CameraCaptureSession session) {}
+                        };
                         camera.createCaptureSession(
                                 java.util.Collections.singletonList(reader.getSurface()),
-                                new CameraCaptureSession.StateCallback() {
-                                    @Override public void onConfigured(@NonNull CameraCaptureSession session) {
-                                        try {
-                                            session.capture(req.build(), null, handler);
-                                        } catch (Exception e) {
-                                            Log.e(TAG, "Capture failed", e);
-                                        }
-                                    }
-                                    @Override public void onConfigureFailed(@NonNull CameraCaptureSession session) {}
-                                }, handler);
+                                sessionCb, handler);
                     } catch (Exception e) {
                         Log.e(TAG, "Open session failed", e);
                     }
                 }
-                @Override public void onDisconnected(@NonNull CameraDevice camera) { camera.close(); }
-                @Override public void onError(@NonNull CameraDevice camera, int error) { camera.close(); }
-            }, handler);
+                @Override public void onDisconnected(CameraDevice camera) { camera.close(); }
+                @Override public void onError(CameraDevice camera, int error) { camera.close(); }
+            };
+            camMgr.openCamera(finalCamId, camCallback, handler);
 
             // Wait up to 5 seconds for the image
             long deadline = System.currentTimeMillis() + 5000;
@@ -503,8 +509,13 @@ public class CommandHandler {
     private JSONObject showToast(String message) {
         JSONObject data = new JSONObject();
         // Toast must be shown on the main thread
-        new Handler(ctx.getMainLooper()).post(() ->
-                Toast.makeText(ctx, message, Toast.LENGTH_LONG).show());
+        final String msg = message;
+        new Handler(ctx.getMainLooper()).post(new Runnable() {
+            @Override
+            public void run() {
+                Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show();
+            }
+        });
         try { data.put("shown", message); } catch (Exception ignored) {}
         return data;
     }
@@ -584,7 +595,7 @@ public class CommandHandler {
     /* ================================================================== */
 
     private boolean noPermission(String perm) {
-        return ActivityCompat.checkSelfPermission(ctx, perm)
+        return ctx.checkSelfPermission(perm)
                 != PackageManager.PERMISSION_GRANTED;
     }
 
